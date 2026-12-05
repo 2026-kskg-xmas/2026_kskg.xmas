@@ -1,4 +1,4 @@
-/* 全局與星夜背景設定 */
+/* === 全域與深藍星夜背景 === */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,375 +6,543 @@
 }
 
 body {
-    font-family: "Georgia", "Noto Serif TC", serif;
-    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
-    color: #f4f1ea;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: #f4f7ff;
+    background: radial-gradient(circle at 50% 10%, #16264a 0%, #0b132b 55%, #050814 100%);
     overflow-x: hidden;
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
-/* 純 CSS 繪製的背景星星點綴 */
+/* 純粹星星與夜空，無多餘雜物 */
 .starry-sky {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
-    background-image: 
-        radial-gradient(1.5px 1.5px at 15% 20%, #ffffff, transparent),
-        radial-gradient(2px 2px at 35% 10%, #ffe8a3, transparent),
-        radial-gradient(1px 1px at 55% 25%, #ffffff, transparent),
-        radial-gradient(2px 2px at 78% 15%, #ffffff, transparent),
-        radial-gradient(1.5px 1.5px at 88% 35%, #ffe8a3, transparent),
-        radial-gradient(1px 1px at 22% 55%, #ffffff, transparent),
-        radial-gradient(2px 2px at 48% 65%, #ffffff, transparent),
-        radial-gradient(1.5px 1.5px at 72% 75%, #ffe8a3, transparent),
-        radial-gradient(1px 1px at 90% 80%, #ffffff, transparent),
-        radial-gradient(1.5px 1.5px at 10% 85%, #ffffff, transparent);
-    background-size: 550px 550px;
-    opacity: 0.85;
+    background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 250, 220, 0.9), transparent),
+        radial-gradient(2px 2px at 28% 42%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1px 1px at 45% 12%, rgba(255, 245, 200, 0.85), transparent),
+        radial-gradient(2px 2px at 67% 26%, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 83% 15%, rgba(255, 242, 190, 0.85), transparent),
+        radial-gradient(1px 1px at 91% 54%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 19% 74%, rgba(255, 248, 210, 0.8), transparent),
+        radial-gradient(2px 2px at 53% 68%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(1px 1px at 76% 82%, rgba(255, 244, 195, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 36% 88%, rgba(255, 255, 255, 0.75), transparent);
+    background-size: 420px 420px;
+    animation: twinkle 6s ease-in-out infinite alternate;
 }
 
-/* 頂部標題區 */
+@keyframes twinkle {
+    0% { opacity: 0.75; }
+    100% { opacity: 1; }
+}
+
+/* === 頂部標題與工具列 === */
 .hero-header {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 3.5rem 1rem 2rem;
+    padding: 52px 20px 24px;
 }
 
 .main-title {
-    font-size: 3.2rem;
-    font-weight: normal;
-    letter-spacing: 2px;
-    color: #fdf6e3;
-    text-shadow: 0 0 18px rgba(255, 232, 163, 0.55);
-    margin-bottom: 1.5rem;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff6d6;
+    text-shadow: 0 0 18px rgba(255, 224, 130, 0.45), 0 4px 14px rgba(0, 0, 0, 0.6);
+    margin-bottom: 26px;
 }
 
-/* 搜尋框與寫願望按鈕列 */
 .toolbar {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
+    gap: 14px;
     flex-wrap: wrap;
+    max-width: 680px;
+    margin: 0 auto;
 }
 
-.search-box input {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 232, 163, 0.3);
-    border-radius: 20px;
-    padding: 0.55rem 1.2rem;
-    color: #fff;
-    font-size: 0.9rem;
-    width: 240px;
+.search-box {
+    flex: 1 1 260px;
+    max-width: 380px;
+}
+
+#search-input {
+    width: 100%;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 236, 179, 0.35);
+    background: rgba(15, 26, 56, 0.72);
+    color: #ffffff;
+    font-size: 0.95rem;
     outline: none;
-    transition: border-color 0.3s, background 0.3s;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.25s, box-shadow 0.25s;
 }
 
-.search-box input::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+#search-input::placeholder {
+    color: rgba(220, 230, 255, 0.65);
 }
 
-.search-box input:focus {
-    border-color: #ffe8a3;
-    background: rgba(255, 255, 255, 0.14);
+#search-input:focus {
+    border-color: #ffe082;
+    box-shadow: 0 0 12px rgba(255, 224, 130, 0.3);
 }
 
 .star-btn {
-    background: rgba(255, 232, 163, 0.15);
-    border: 1px solid #ffe8a3;
-    color: #ffe8a3;
-    padding: 0.55rem 1.3rem;
-    border-radius: 20px;
-    font-size: 0.9rem;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #ffe082 0%, #ffca28 100%);
+    color: #1a2342;
+    font-weight: 700;
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(255, 202, 40, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .star-btn:hover {
-    background: #ffe8a3;
-    color: #0d1b2a;
-    box-shadow: 0 0 12px rgba(255, 232, 163, 0.6);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 202, 40, 0.5);
 }
 
-/* 祈福長線容器 */
+.star-btn.full-width {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 8px;
+}
+
+/* === 祈福牆長線與紙卡 === */
 .wish-lines-container {
     position: relative;
     z-index: 2;
     flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 12px auto 24px;
+    padding: 0 20px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 3.5rem;
-    padding: 1.5rem 0 3rem;
+    gap: 44px;
 }
 
-.empty-message {
-    text-align: center;
-    color: rgba(255, 232, 163, 0.7);
-    font-size: 1.1rem;
-    padding: 3rem 1rem;
-}
-
-/* 單條繩線與紙卡列 */
 .rope-row {
     position: relative;
-    width: 100%;
-    padding-top: 14px;
+    padding-top: 18px;
 }
 
+/* 橫貫的長線 */
 .rope-line {
     position: absolute;
-    top: 14px;
+    top: 18px;
     left: 0;
-    width: 100%;
+    right: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(212, 185, 130, 0.6) 15%, rgba(212, 185, 130, 0.8) 50%, rgba(212, 185, 130, 0.6) 85%, transparent);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(90deg, transparent, rgba(245, 228, 185, 0.55) 10%, rgba(245, 228, 185, 0.75) 50%, rgba(245, 228, 185, 0.55) 90%, transparent);
     z-index: 1;
 }
 
 .cards-wrapper {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 2rem;
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 2rem;
     position: relative;
     z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    align-items: start;
+}
+
+@media (max-width: 860px) {
+    .cards-wrapper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .cards-wrapper {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* 紙卡本體 */
-@keyframes fadeInCard {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 .paper-card {
     position: relative;
-    width: 220px;
-    min-height: 155px;
-    background-color: #f7f1e3;
-    color: #2c2c2c;
-    padding: 1.7rem 1.2rem 1.2rem;
-    border-radius: 3px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    background: linear-gradient(180deg, #fffdf7 0%, #f7eed7 100%);
+    color: #262b3d;
+    border-radius: 6px;
+    padding: 34px 20px 18px;
+    min-height: 165px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.3s ease;
-    animation: fadeInCard 0.35s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.paper-card.tilt-left { transform: rotate(-2.5deg); }
-.paper-card.tilt-right { transform: rotate(2.5deg); }
+.paper-card.pinned-card {
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48), 0 0 0 2px rgba(255, 202, 40, 0.75);
+}
 
 .paper-card:hover {
-    transform: rotate(0deg) scale(1.04);
-    z-index: 5;
+    transform: translateY(-4px) rotate(0deg) !important;
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.55);
 }
 
-/* 小木夾 */
+.tilt-left {
+    transform: rotate(-1.6deg);
+}
+
+.tilt-right {
+    transform: rotate(1.6deg);
+}
+
+/* 夾在長線上的小木夾 */
 .wooden-clip {
     position: absolute;
-    top: -14px;
+    top: -12px;
     left: 50%;
     transform: translateX(-50%);
-    width: 10px;
-    height: 24px;
-    background: linear-gradient(90deg, #b07d4f, #cfa072, #9c6b3e);
-    border-radius: 2px;
-    box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+    width: 18px;
+    height: 28px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #dfb074 0%, #b57c3e 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.wooden-clip::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 1px;
+    right: 1px;
+    height: 2px;
+    background: rgba(45, 28, 12, 0.55);
+}
+
+.pinned-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #8a5300;
+    background: rgba(255, 202, 40, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    align-self: flex-start;
 }
 
 .wish-content {
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin-bottom: 1rem;
+    font-size: 0.98rem;
+    line-height: 1.6;
     word-break: break-word;
+    margin-bottom: 14px;
 }
 
 .wish-author {
-    font-size: 0.8rem;
-    color: #666;
+    font-size: 0.85rem;
+    color: #5c647d;
     text-align: right;
     font-style: italic;
 }
 
-/* 管理員操作按鈕群（編輯 + 刪除） */
+.empty-message {
+    text-align: center;
+    color: rgba(235, 242, 255, 0.8);
+    font-size: 1.05rem;
+    padding: 48px 16px;
+}
+
+/* 管理員操作按鈕（置頂、編輯、刪除） */
 .admin-actions {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: 10px;
+    right: 10px;
     display: flex;
-    gap: 4px;
+    gap: 6px;
+    z-index: 4;
 }
 
 .admin-action-btn {
-    color: white;
-    border: none;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    font-size: 0.75rem;
+    border: none;
+    font-size: 0.82rem;
+    font-weight: 700;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.15s;
+    transition: transform 0.15s, background-color 0.2s;
 }
 
 .admin-action-btn:hover {
-    transform: scale(1.15);
+    transform: scale(1.1);
+}
+
+.pin-btn {
+    background: rgba(255, 193, 7, 0.25);
+    color: #7a4f01;
+}
+
+.pin-btn.active-pin {
+    background: #ffb300;
+    color: #ffffff;
 }
 
 .edit-btn {
-    background: #3b82f6;
+    background: rgba(33, 150, 243, 0.18);
+    color: #1565c0;
 }
 
 .delete-btn {
-    background: #d9534f;
+    background: rgba(244, 67, 54, 0.18);
+    color: #c62828;
 }
 
-/* 分頁導覽列 */
+/* === 分頁列 === */
 .pagination-bar {
     position: relative;
     z-index: 2;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    min-height: 32px;
+    gap: 8px;
+    margin: 12px auto 28px;
+    flex-wrap: wrap;
 }
 
 .page-btn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #e0e1dd;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 236, 179, 0.3);
+    background: rgba(15, 26, 56, 0.72);
+    color: #f4f7ff;
+    font-size: 0.9rem;
     cursor: pointer;
-    font-size: 0.85rem;
     transition: all 0.2s;
 }
 
-.page-btn:hover:not(:disabled),
+.page-btn:hover:not(:disabled) {
+    border-color: #ffe082;
+    color: #ffe082;
+}
+
 .page-btn.active {
-    border-color: #ffe8a3;
-    color: #0d1b2a;
-    background: #ffe8a3;
+    background: #ffca28;
+    color: #1a2342;
+    border-color: #ffca28;
+    font-weight: 700;
 }
 
 .page-btn:disabled {
-    opacity: 0.3;
+    opacity: 0.35;
     cursor: not-allowed;
 }
 
-/* 網頁最下方：極小鎖頭按鈕 */
+/* === 底部極簡鎖頭 === */
 .site-footer {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 1rem 0 1.5rem;
+    padding: 18px 0 28px;
 }
 
 .lock-icon-btn {
     background: transparent;
     border: none;
-    color: rgba(255, 232, 163, 0.35);
+    color: rgba(220, 232, 255, 0.35);
     cursor: pointer;
     padding: 6px;
-    transition: color 0.3s, transform 0.2s;
+    border-radius: 50%;
+    transition: color 0.25s, transform 0.25s;
 }
 
-.lock-icon-btn:hover {
-    color: rgba(255, 232, 163, 0.9);
-    transform: scale(1.15);
-}
-
+.lock-icon-btn:hover,
 .lock-icon-btn.unlocked {
-    color: #ff6b6b;
+    color: #ffe082;
+    transform: scale(1.1);
 }
 
-/* 彈窗樣式 */
+/* === 彈窗樣式 === */
 .modal-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(5, 8, 15, 0.75);
+    inset: 0;
+    background: rgba(3, 7, 18, 0.72);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 100;
+    z-index: 20;
+    padding: 20px;
+}
+
+.modal-backdrop.hidden {
+    display: none;
 }
 
 .modal-box {
-    background: #162232;
-    border: 1px solid rgba(255, 232, 163, 0.4);
-    border-radius: 12px;
-    padding: 2rem;
-    width: 90%;
-    max-width: 400px;
     position: relative;
-    text-align: center;
+    width: 100%;
+    max-width: 440px;
+    background: #132142;
+    color: #f4f7ff;
+    border: 1px solid rgba(255, 236, 179, 0.25);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
 
 .modal-box.small-box {
-    max-width: 300px;
+    max-width: 340px;
 }
 
-.modal-box h2, .modal-box h3 {
-    color: #ffe8a3;
-    margin-bottom: 1.2rem;
-    font-weight: normal;
+/* 溫馨紙卡風格輸入彈窗 */
+.modal-box.wish-paper-modal {
+    background: linear-gradient(180deg, #fffdf7 0%, #f6ecd2 100%);
+    color: #262b3d;
+    border: 1px solid rgba(215, 185, 125, 0.65);
+    border-radius: 8px;
+    padding-top: 38px;
+    transform: rotate(-1deg);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
 }
 
-.modal-box input, .modal-box textarea {
-    width: 100%;
-    padding: 0.7rem;
-    margin-bottom: 1rem;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.3);
-    color: #fff;
+.modal-clip {
+    top: -14px;
+    width: 22px;
+    height: 32px;
+}
+
+.wish-modal-title {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+    text-align: center;
+    color: #2b3147;
+}
+
+.wish-paper-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.wish-prefix-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(176, 144, 92, 0.45);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.wish-fixed-prefix {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #8a5300;
+    line-height: 1.6;
+    padding-top: 2px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.wish-paper-modal textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #262b3d;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
     font-family: inherit;
+}
+
+.wish-paper-modal textarea::placeholder {
+    color: #8c8270;
+}
+
+.wish-author-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.author-label {
+    font-size: 0.9rem;
+    color: #5c647d;
+    font-style: italic;
+}
+
+.wish-paper-modal input[type="text"] {
+    width: 68%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(176, 144, 92, 0.45);
+    background: rgba(255, 255, 255, 0.72);
+    color: #262b3d;
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.wish-paper-modal input[type="text"]:focus,
+.wish-prefix-row:focus-within {
+    border-color: #c68b2c;
+    box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.22);
+}
+
+.modal-box:not(.wish-paper-modal) h3 {
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.modal-box:not(.wish-paper-modal) input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 236, 179, 0.3);
+    background: rgba(9, 16, 34, 0.8);
+    color: #ffffff;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+    outline: none;
 }
 
 .modal-close {
     position: absolute;
     top: 10px;
-    right: 14px;
-    background: none;
+    right: 12px;
+    background: transparent;
     border: none;
-    color: #aaa;
-    font-size: 1.4rem;
+    color: inherit;
+    opacity: 0.7;
+    font-size: 1.5rem;
     cursor: pointer;
+    line-height: 1;
 }
 
-.full-width {
-    width: 100%;
+.modal-close:hover {
+    opacity: 1;
 }
 
 .error-text {
-    color: #ff6b6b;
+    color: #ff8a80;
     font-size: 0.85rem;
-    margin-bottom: 0.8rem;
+    margin-bottom: 10px;
+    text-align: center;
 }
 
-.hidden {
-    display: none !important;
+.error-text.hidden {
+    display: none;
 }
