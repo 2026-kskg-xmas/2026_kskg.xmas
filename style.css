@@ -51,12 +51,14 @@ body {
 }
 
 .main-title {
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-family: "Great Vibes", "Cinzel", Georgia, cursive, serif;
+    font-size: clamp(2.8rem, 6.5vw, 4.4rem);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
     color: #fff6d6;
-    text-shadow: 0 0 18px rgba(255, 224, 130, 0.45), 0 4px 14px rgba(0, 0, 0, 0.6);
-    margin-bottom: 26px;
+    text-shadow: 0 0 20px rgba(255, 224, 130, 0.55), 0 4px 14px rgba(0, 0, 0, 0.65);
+    margin-bottom: 24px;
 }
 
 .toolbar {
