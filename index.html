@@ -40,15 +40,22 @@
         </button>
     </footer>
 
-    <!-- 彈窗 1：寫下願望 -->
+    <!-- 彈窗 1：寫下願望（紙卡風格 + 固定「我希望」開頭） -->
     <div id="write-modal" class="modal-backdrop hidden">
-        <div class="modal-box">
+        <div class="modal-box wish-paper-modal">
+            <div class="wooden-clip modal-clip"></div>
             <button id="close-write-btn" class="modal-close">&times;</button>
-            <h2>⭐️ 許下你的願望吧！⭐️</h2>
-            <form id="wish-form">
-                <input type="text" id="wish-author-input" placeholder="你的暱稱（若留白則為匿名許願者）" maxlength="15">
-                <textarea id="wish-content-input" rows="4" placeholder="寫下你想說的話或祝福..." required maxlength="100"></textarea>
-                <button type="submit" class="star-btn full-width">掛上祈福卡</button>
+            <h2 class="wish-modal-title">✨ Make a wish</h2>
+            <form id="wish-form" class="wish-paper-form">
+                <div class="wish-prefix-row">
+                    <span class="wish-fixed-prefix">我希望</span>
+                    <textarea id="wish-content-input" rows="4" placeholder="寫下你想許下的心願或祝福..." required maxlength="95"></textarea>
+                </div>
+                <div class="wish-author-row">
+                    <label for="wish-author-input" class="author-label">— 署名</label>
+                    <input type="text" id="wish-author-input" placeholder="你的暱稱（留白則為匿名星光）" maxlength="15">
+                </div>
+                <button type="submit" class="star-btn full-width wish-submit-btn">✨ Make a wish</button>
             </form>
         </div>
     </div>
@@ -66,15 +73,22 @@
         </div>
     </div>
 
-    <!-- 彈窗 3：管理員編輯留言 -->
+    <!-- 彈窗 3：管理員編輯留言（同樣維持「我希望」開頭） -->
     <div id="edit-modal" class="modal-backdrop hidden">
-        <div class="modal-box">
+        <div class="modal-box wish-paper-modal">
+            <div class="wooden-clip modal-clip"></div>
             <button id="close-edit-btn" class="modal-close">&times;</button>
-            <h2>✏️ 編輯願望內容</h2>
-            <form id="edit-form">
-                <input type="text" id="edit-author-input" placeholder="暱稱" maxlength="15" required>
-                <textarea id="edit-content-input" rows="4" placeholder="願望內容..." required maxlength="100"></textarea>
-                <button type="submit" class="star-btn full-width">儲存修改</button>
+            <h2 class="wish-modal-title">✏️ 編輯願望內容</h2>
+            <form id="edit-form" class="wish-paper-form">
+                <div class="wish-prefix-row">
+                    <span class="wish-fixed-prefix">我希望</span>
+                    <textarea id="edit-content-input" rows="4" placeholder="願望內容..." required maxlength="95"></textarea>
+                </div>
+                <div class="wish-author-row">
+                    <label for="edit-author-input" class="author-label">— 署名</label>
+                    <input type="text" id="edit-author-input" placeholder="暱稱" maxlength="15" required>
+                </div>
+                <button type="submit" class="star-btn full-width wish-submit-btn">儲存修改</button>
             </form>
         </div>
     </div>
