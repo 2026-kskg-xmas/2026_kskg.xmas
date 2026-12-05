@@ -37,7 +37,8 @@ const db = getFirestore(app);
 const wishesCollection = collection(db, "wishes");
 
 // === 2. 狀態變數設定 ===
-const ADMIN_PASSWORD = "676767"; // 管理員密碼（可自行修改）
+const ADMIN_PASSWORD = "1234"; // 管理員密碼（可自行修改）
+const WISH_PREFIX = "我希望";    // 固定祈福開頭
 const ITEMS_PER_PAGE = 6;      // 每頁顯示 6 張紙卡（2 條長線 × 每條 3 張）
 
 let wishes = [];
@@ -71,21 +72,64 @@ const editForm = document.getElementById('edit-form');
 const editAuthorInput = document.getElementById('edit-author-input');
 const editContentInput = document.getElementById('edit-content-input');
 
-// === 4. 即時監聽雲端資料庫（任何裝置新增、編輯、刪除都會自動更新） ===
+// === 4. 文字處理小工具 ===
+// 確保願望內容開頭固定為「我希望」，並避免重複「我希望我希望」
+function normalizeWishContent(rawText) {
+    let cleaned = (rawText || "").trim();
+    while (cleaned.startsWith(WISH_PREFIX)) {
+        cleaned = cleaned.slice(WISH_PREFIX.length).trimStart();
+    }
+    if (!cleaned) return "";
+    return `${WISH_PREFIX}${cleaned}`;
+}
+
+// 編輯表單帶入時，去掉前綴「我希望」，讓使用者只修改後續內容
+function stripWishPrefixForEdit(fullText) {
+    let text = (fullText || "").trim();
+    while (text.startsWith(WISH_PREFIX)) {
+        text = text.slice(WISH_PREFIX.length).trimStart();
+    }
+    return text;
+}
+
+// 取得毫秒時間戳記以便排序置頂與建立時間
+function toMillis(ts) {
+    if (!ts) return 0;
+    if (typeof ts.toMillis === "function") return ts.toMillis();
+    if (typeof ts.seconds === "number") return ts.seconds * 1000;
+    return Number(ts) || 0;
+}
+
+// 排序：置頂卡片永遠在最上方（pinnedAt 較新的排更前），其餘依 createdAt 由新到舊
+function sortWishes(list) {
+    return [...list].sort((a, b) => {
+        const aPinned = Boolean(a.pinned);
+        const bPinned = Boolean(b.pinned);
+        if (aPinned && !bPinned) return -1;
+        if (!aPinned && bPinned) return 1;
+        if (aPinned && bPinned) {
+            return toMillis(b.pinnedAt) - toMillis(a.pinnedAt);
+        }
+        return toMillis(b.createdAt) - toMillis(a.createdAt);
+    });
+}
+
+// === 5. 即時監聽雲端資料庫 ===
 const wishesQuery = query(wishesCollection, orderBy("createdAt", "desc"));
 
 onSnapshot(wishesQuery, (snapshot) => {
-    wishes = snapshot.docs.map(docSnap => ({
+    const rawList = snapshot.docs.map(docSnap => ({
         id: docSnap.id,
         ...docSnap.data()
     }));
+    wishes = sortWishes(rawList);
     renderApp();
 }, (error) => {
     console.error("讀取雲端願望失敗：", error);
     wishLinesContainer.innerHTML = `<p class="empty-message">⚠️ 無法連線至雲端星光資料庫，請確認 Firestore Database 是否已建立並設為測試模式。</p>`;
 });
 
-// === 5. 核心畫面渲染函式 ===
+// === 6. 核心畫面渲染函式 ===
 function renderApp() {
     const filteredWishes = wishes.filter(wish => {
         const keyword = searchKeyword.toLowerCase();
@@ -134,13 +178,20 @@ function renderWishLines(items) {
         rowItems.forEach((wish, cardIndex) => {
             const card = document.createElement('article');
             const tiltClass = (rowIndex + cardIndex) % 2 === 0 ? 'tilt-left' : 'tilt-right';
-            card.className = `paper-card ${tiltClass}`;
+            const pinnedClass = wish.pinned ? 'pinned-card' : '';
+            card.className = `paper-card ${tiltClass} ${pinnedClass}`.trim();
 
-            const safeContent = escapeHTML(wish.content || "");
+            const normalizedContent = normalizeWishContent(wish.content || "");
+            const safeContent = escapeHTML(normalizedContent);
             const safeAuthor = escapeHTML(wish.author || "匿名星光");
+
+            const pinnedBadgeHTML = wish.pinned
+                ? `<span class="pinned-badge">📌 置頂願望</span>`
+                : "";
 
             const adminControlsHTML = isAdminMode ? `
                 <div class="admin-actions">
+                    <button class="admin-action-btn pin-btn ${wish.pinned ? 'active-pin' : ''}" data-action="pin" data-id="${wish.id}" title="${wish.pinned ? '取消置頂' : '置頂到最上方'}">📌</button>
                     <button class="admin-action-btn edit-btn" data-action="edit" data-id="${wish.id}" title="編輯此留言">✎</button>
                     <button class="admin-action-btn delete-btn" data-action="delete" data-id="${wish.id}" title="刪除此留言">✕</button>
                 </div>
@@ -149,7 +200,10 @@ function renderWishLines(items) {
             card.innerHTML = `
                 <div class="wooden-clip"></div>
                 ${adminControlsHTML}
-                <p class="wish-content">${safeContent}</p>
+                <div>
+                    ${pinnedBadgeHTML}
+                    <p class="wish-content">${safeContent}</p>
+                </div>
                 <span class="wish-author">— ${safeAuthor}</span>
             `;
 
@@ -161,15 +215,29 @@ function renderWishLines(items) {
     });
 }
 
-// 使用事件委派處理卡片上的編輯與刪除按鈕
+// 使用事件委派處理卡片上的置頂、編輯與刪除按鈕
 wishLinesContainer.addEventListener('click', async (e) => {
     const btn = e.target.closest('.admin-action-btn');
     if (!btn || !isAdminMode) return;
 
     const action = btn.dataset.action;
     const id = btn.dataset.id;
+    const targetWish = wishes.find(w => w.id === id);
+    if (!targetWish) return;
 
-    if (action === "delete") {
+    if (action === "pin") {
+        const nextPinned = !Boolean(targetWish.pinned);
+        try {
+            await updateDoc(doc(db, "wishes", id), {
+                pinned: nextPinned,
+                pinnedAt: nextPinned ? serverTimestamp() : null
+            });
+            currentPage = 1;
+        } catch (err) {
+            alert("更新置頂狀態失敗，請稍後再試。");
+            console.error(err);
+        }
+    } else if (action === "delete") {
         if (confirm("確定要從星夜長線上取下並刪除這則願望嗎？")) {
             try {
                 await deleteDoc(doc(db, "wishes", id));
@@ -179,12 +247,11 @@ wishLinesContainer.addEventListener('click', async (e) => {
             }
         }
     } else if (action === "edit") {
-        const targetWish = wishes.find(w => w.id === id);
-        if (!targetWish) return;
         editingWishId = id;
         editAuthorInput.value = targetWish.author || "";
-        editContentInput.value = targetWish.content || "";
+        editContentInput.value = stripWishPrefixForEdit(targetWish.content || "");
         editModal.classList.remove('hidden');
+        editContentInput.focus();
     }
 });
 
@@ -224,7 +291,7 @@ function renderPagination(totalPages, totalItems) {
     paginationBar.appendChild(nextBtn);
 }
 
-// === 6. 搜尋與新增願望 ===
+// === 7. 搜尋與新增願望 ===
 searchInput.addEventListener('input', (e) => {
     searchKeyword = e.target.value.trim();
     currentPage = 1;
@@ -234,6 +301,7 @@ searchInput.addEventListener('input', (e) => {
 openWriteBtn.addEventListener('click', () => {
     wishForm.reset();
     writeModal.classList.remove('hidden');
+    wishContentInput.focus();
 });
 
 closeWriteBtn.addEventListener('click', () => {
@@ -243,13 +311,18 @@ closeWriteBtn.addEventListener('click', () => {
 wishForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const author = wishAuthorInput.value.trim() || "匿名星光";
-    const content = wishContentInput.value.trim();
-    if (!content) return;
+    const finalContent = normalizeWishContent(wishContentInput.value);
+    if (!finalContent || finalContent === WISH_PREFIX) {
+        alert("請輸入你想許下的願望內容！");
+        return;
+    }
 
     try {
         await addDoc(wishesCollection, {
             author: author,
-            content: content,
+            content: finalContent,
+            pinned: false,
+            pinnedAt: null,
             createdAt: serverTimestamp()
         });
 
@@ -263,7 +336,7 @@ wishForm.addEventListener('submit', async (e) => {
     }
 });
 
-// === 7. 管理員模式（密碼驗證、編輯儲存） ===
+// === 8. 管理員模式（密碼驗證、置頂、編輯儲存） ===
 adminLockBtn.addEventListener('click', () => {
     if (!isAdminMode) {
         adminLoginForm.reset();
@@ -302,7 +375,11 @@ editForm.addEventListener('submit', async (e) => {
     if (!editingWishId) return;
 
     const updatedAuthor = editAuthorInput.value.trim() || "匿名星光";
-    const updatedContent = editContentInput.value.trim();
+    const updatedContent = normalizeWishContent(editContentInput.value);
+    if (!updatedContent || updatedContent === WISH_PREFIX) {
+        alert("願望內容不能空白！");
+        return;
+    }
 
     try {
         await updateDoc(doc(db, "wishes", editingWishId), {
@@ -338,4 +415,3 @@ function escapeHTML(str) {
         return escapeMap[match];
     });
 }
-         
