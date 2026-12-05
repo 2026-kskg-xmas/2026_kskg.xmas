@@ -186,7 +186,7 @@ function renderWishLines(items) {
             const safeAuthor = escapeHTML(wish.author || "匿名星光");
 
             const pinnedBadgeHTML = wish.pinned
-                ? `<span class="pinned-badge">📌 置頂願望</span>`
+                ? `<span class="pinned-badge">📌</span>`
                 : "";
 
             const adminControlsHTML = isAdminMode ? `
