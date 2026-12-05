@@ -119,7 +119,7 @@ body {
 .star-btn.full-width {
     width: 100%;
     border-radius: 12px;
-    margin-top: 8px;
+    margin-top: 4px;
 }
 
 /* === 祈福牆長線與紙卡 === */
@@ -435,7 +435,7 @@ body {
 .wish-paper-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
 }
 
 .wish-prefix-row {
@@ -502,6 +502,17 @@ body {
 .wish-prefix-row:focus-within {
     border-color: #c68b2c;
     box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.22);
+}
+
+/* 紙卡上的友善留言與審查提醒 */
+.wish-notice {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: #6d5836;
+    background: rgba(223, 176, 116, 0.18);
+    border-left: 3px solid #c68b2c;
+    border-radius: 4px;
+    padding: 8px 10px;
 }
 
 .modal-box:not(.wish-paper-modal) h3 {
