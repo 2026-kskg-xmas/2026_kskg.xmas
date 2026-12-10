@@ -108,12 +108,17 @@ body {
     font-size: 0.95rem;
     cursor: pointer;
     box-shadow: 0 4px 16px rgba(255, 202, 40, 0.35);
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
 
-.star-btn:hover {
+.star-btn:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(255, 202, 40, 0.5);
+}
+
+.star-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .star-btn.full-width {
