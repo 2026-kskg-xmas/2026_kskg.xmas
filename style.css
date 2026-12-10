@@ -261,54 +261,6 @@ body {
     padding: 48px 16px;
 }
 
-/* 管理員操作按鈕（置頂、編輯、刪除） */
-.admin-actions {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    display: flex;
-    gap: 6px;
-    z-index: 4;
-}
-
-.admin-action-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: none;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s, background-color 0.2s;
-}
-
-.admin-action-btn:hover {
-    transform: scale(1.1);
-}
-
-.pin-btn {
-    background: rgba(255, 193, 7, 0.25);
-    color: #7a4f01;
-}
-
-.pin-btn.active-pin {
-    background: #ffb300;
-    color: #ffffff;
-}
-
-.edit-btn {
-    background: rgba(33, 150, 243, 0.18);
-    color: #1565c0;
-}
-
-.delete-btn {
-    background: rgba(244, 67, 54, 0.18);
-    color: #c62828;
-}
-
 /* === 分頁列 === */
 .pagination-bar {
     position: relative;
@@ -317,7 +269,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 12px auto 28px;
+    margin: 12px auto 40px;
     flex-wrap: wrap;
 }
 
@@ -351,30 +303,6 @@ body {
     cursor: not-allowed;
 }
 
-/* === 底部極簡鎖頭 === */
-.site-footer {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 18px 0 28px;
-}
-
-.lock-icon-btn {
-    background: transparent;
-    border: none;
-    color: rgba(220, 232, 255, 0.35);
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 50%;
-    transition: color 0.25s, transform 0.25s;
-}
-
-.lock-icon-btn:hover,
-.lock-icon-btn.unlocked {
-    color: #ffe082;
-    transform: scale(1.1);
-}
-
 /* === 彈窗樣式 === */
 .modal-backdrop {
     position: fixed;
@@ -402,10 +330,6 @@ body {
     border-radius: 16px;
     padding: 28px 24px 24px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-}
-
-.modal-box.small-box {
-    max-width: 340px;
 }
 
 /* 溫馨紙卡風格輸入彈窗 */
@@ -515,23 +439,6 @@ body {
     padding: 8px 10px;
 }
 
-.modal-box:not(.wish-paper-modal) h3 {
-    margin-bottom: 16px;
-    text-align: center;
-}
-
-.modal-box:not(.wish-paper-modal) input {
-    width: 100%;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 236, 179, 0.3);
-    background: rgba(9, 16, 34, 0.8);
-    color: #ffffff;
-    font-size: 0.95rem;
-    margin-bottom: 12px;
-    outline: none;
-}
-
 .modal-close {
     position: absolute;
     top: 10px;
@@ -547,15 +454,4 @@ body {
 
 .modal-close:hover {
     opacity: 1;
-}
-
-.error-text {
-    color: #ff8a80;
-    font-size: 0.85rem;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.error-text.hidden {
-    display: none;
 }
