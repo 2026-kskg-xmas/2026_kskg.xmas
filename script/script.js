@@ -5,7 +5,7 @@ import {
     getFirestore,
     collection,
     addDoc,
-    onSnapshot,
+    getDocs,
     query,
     orderBy,
     serverTimestamp
@@ -34,12 +34,15 @@ const db = getFirestore(app);
 const wishesCollection = collection(db, "wishes");
 
 // === 2. 狀態變數設定 ===
-const WISH_PREFIX = "我希望"; // 固定祈福開頭
-const ITEMS_PER_PAGE = 6;   // 每頁顯示 6 張紙卡（2 條長線 × 每條 3 張）
+const WISH_PREFIX = "我希望";       // 固定祈福開頭
+const ITEMS_PER_PAGE = 6;         // 每頁顯示 6 張紙卡（2 條長線 × 每條 3 張）
+const SUBMIT_COOLDOWN_MS = 30000; // 送出冷卻時間：30 秒（防手滑連點與連續灌水）
+const COOLDOWN_STORAGE_KEY = "kskg_xmas_last_wish_time";
 
 let wishes = [];
 let currentPage = 1;
 let searchKeyword = "";
+let isSubmitting = false;
 
 // === 3. 取得 DOM 元素 ===
 const wishLinesContainer = document.getElementById('wish-lines-container');
@@ -52,8 +55,9 @@ const writeModal = document.getElementById('write-modal');
 const wishForm = document.getElementById('wish-form');
 const wishAuthorInput = document.getElementById('wish-author-input');
 const wishContentInput = document.getElementById('wish-content-input');
+const submitWishBtn = wishForm.querySelector('button[type="submit"]');
 
-// === 4. 文字與排序小工具 ===
+// === 4. 文字、冷卻與排序小工具 ===
 function normalizeWishContent(rawText) {
     let cleaned = (rawText || "").trim();
     while (cleaned.startsWith(WISH_PREFIX)) {
@@ -70,6 +74,27 @@ function toMillis(ts) {
     return Number(ts) || 0;
 }
 
+function getRemainingCooldownSeconds() {
+    try {
+        const lastSent = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+        const elapsed = Date.now() - lastSent;
+        if (elapsed > 0 && elapsed < SUBMIT_COOLDOWN_MS) {
+            return Math.ceil((SUBMIT_COOLDOWN_MS - elapsed) / 1000);
+        }
+    } catch (err) {
+        // 若瀏覽器停用 localStorage，略過本地冷卻紀錄
+    }
+    return 0;
+}
+
+function markWishSubmittedNow() {
+    try {
+        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now()));
+    } catch (err) {
+        // 忽略儲存限制錯誤
+    }
+}
+
 // 排序：若在後台將 pinned 設為 true，卡片會自動排在最上方
 function sortWishes(list) {
     return [...list].sort((a, b) => {
@@ -84,20 +109,25 @@ function sortWishes(list) {
     });
 }
 
-// === 5. 即時監聽雲端資料庫 ===
+// === 5. 按需讀取雲端資料庫（使用 getDocs 節省每日讀取額度） ===
 const wishesQuery = query(wishesCollection, orderBy("createdAt", "desc"));
 
-onSnapshot(wishesQuery, (snapshot) => {
-    const rawList = snapshot.docs.map(docSnap => ({
-        id: docSnap.id,
-        ...docSnap.data()
-    }));
-    wishes = sortWishes(rawList);
-    renderApp();
-}, (error) => {
-    console.error("讀取雲端願望失敗：", error);
-    wishLinesContainer.innerHTML = `<p class="empty-message">⚠️ 無法連線至雲端星光資料庫，請稍後再試。</p>`;
-});
+async function loadWishes() {
+    try {
+        const snapshot = await getDocs(wishesQuery);
+        const rawList = snapshot.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+        }));
+        wishes = sortWishes(rawList);
+        renderApp();
+    } catch (error) {
+        console.error("讀取雲端願望失敗：", error);
+        wishLinesContainer.innerHTML = `<p class="empty-message">⚠️ 星光資料庫今日造訪人數已達上限，將於每日下午 4 點（台灣時間）自動恢復，請稍後再來！</p>`;
+    }
+}
+
+loadWishes();
 
 // === 6. 核心畫面渲染函式 ===
 function renderApp() {
@@ -156,7 +186,7 @@ function renderWishLines(items) {
             const safeAuthor = escapeHTML(wish.author || "匿名星光");
 
             const pinnedBadgeHTML = wish.pinned
-                ? `<span class="pinned-badge">📌</span>`
+                ? `<span class="pinned-badge">📌 置頂願望</span>`
                 : "";
 
             card.innerHTML = `
@@ -231,12 +261,25 @@ closeWriteBtn.addEventListener('click', () => {
 
 wishForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    const remainingSec = getRemainingCooldownSeconds();
+    if (remainingSec > 0) {
+        alert(`剛送出過願望囉！請等 ${remainingSec} 秒後再掛上新的星星。`);
+        return;
+    }
+
     const author = wishAuthorInput.value.trim() || "匿名星光";
     const finalContent = normalizeWishContent(wishContentInput.value);
     if (!finalContent || finalContent === WISH_PREFIX) {
         alert("請輸入你想許下的願望內容！");
         return;
     }
+
+    isSubmitting = true;
+    const originalBtnText = submitWishBtn.textContent;
+    submitWishBtn.disabled = true;
+    submitWishBtn.textContent = "正在掛上星空...";
 
     try {
         await addDoc(wishesCollection, {
@@ -247,13 +290,21 @@ wishForm.addEventListener('submit', async (e) => {
             createdAt: serverTimestamp()
         });
 
+        markWishSubmittedNow();
         searchKeyword = "";
         searchInput.value = "";
         currentPage = 1;
         writeModal.classList.add('hidden');
+
+        // 送出後重新抓取一次最新願望清單
+        await loadWishes();
     } catch (err) {
-        alert("送出願望時發生錯誤，請檢查網路或稍後再試。");
+        alert("送出願望時發生錯誤（可能已達今日上限或網路不穩），請稍後再試。");
         console.error(err);
+    } finally {
+        isSubmitting = false;
+        submitWishBtn.disabled = false;
+        submitWishBtn.textContent = originalBtnText;
     }
 });
 
